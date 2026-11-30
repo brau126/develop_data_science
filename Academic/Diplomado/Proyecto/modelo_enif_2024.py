@@ -35,8 +35,8 @@ import fastparquet
 
 
 # ruta con archivos
-#ruta_bases = "/home/brauliocb126/Documents/Diplomado/Proyecto/Bases" #cpu
-ruta_bases = "/home/brauliocb/Documents/Diplomado/Proyecto/Bases" #laptop
+ruta_bases = "/home/brauliocb126/Documents/Diplomado/Proyecto/Bases" #cpu
+#ruta_bases = "/home/brauliocb/Documents/Diplomado/Proyecto/Bases" #laptop
 
 def camina_carpetas(ruta_busqueda):
     frames_ = {}
@@ -779,5 +779,212 @@ tad[y_[0]].value_counts(1)*100
 
 tad.drop(columns=um_+y_).dtypes
 
-#tad.to_parquet('Bases/CANEDO_BELTRAN_BRAULIO_proyecto.parquet',
+#tad.to_parquet('Bases/enif2024_clasifica_proyecto.parquet',
 #               engine = 'fastparquet')
+
+#%time
+# sistema
+import os
+
+# regular expresions
+import re
+
+# herrameintas
+from functools import reduce
+
+# manipulacion datos
+import pandas as pd
+import numpy as np
+from dbfread import DBF
+
+# graficación
+import matplotlib.pyplot as plt
+import plotly.express as px
+import seaborn as sns
+
+# estadística
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score,accuracy_score,confusion_matrix
+from sklearn.linear_model import LogisticRegression
+from scipy.stats import ks_2samp
+from sklearn.feature_selection import VarianceThreshold
+from varclushi import VarClusHi
+import scipy.stats as stats
+
+# preprocesamiento
+from sklearn.preprocessing import KBinsDiscretizer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import TargetEncoder
+from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.compose import ColumnTransformer
+
+# parquet
+import fastparquet
+
+# modelacion
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, accuracy_score, confusion_matrix, classification_report
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import cross_val_predict
+from sklearn.metrics import roc_auc_score, average_precision_score
+
+
+# ruta con archivos
+ruta_bases = "/home/brauliocb126/Documents/Diplomado/Proyecto/Bases" #cpu
+#ruta_bases = "/home/brauliocb/Documents/Diplomado/Proyecto/Bases" #laptop
+
+df = pd.read_parquet(os.path.join(ruta_bases + '/enif2024_clasifica_proyecto.parquet'))
+
+df
+
+df.dtypes
+
+# Unidad Muestral
+um_ = ['index']
+
+# Variable Objetivo
+y_ = ['tiene_creditos']
+
+# Variables Discretizadas
+d_ = [c for c in  df.columns.tolist() if c.startswith('d_') ]
+
+# Variables Normalizadas
+n_ = [c for c in  df.columns.tolist() if c.startswith('n_') ]
+
+X = df[d_ + n_]
+y = df[y_]
+
+dft, dfv = train_test_split(
+    df, test_size=0.2, random_state=787, stratify=df[y_]
+)   
+
+Xt, yt = dft[d_ + n_], dft[y_]
+Xv, yv = dfv[d_ + n_], dfv[y_]
+
+print(Xt.shape, Xv.shape)
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=787)   # mismos folds para todos los modelos
+scoring = ["roc_auc", "average_precision"]
+
+# folds/ particiones
+k = 5
+
+folds_dictionary = {}
+for fold, (train_idx, val_idx) in enumerate(cv.split(Xt, yt)):
+    folds_dictionary[fold] = {
+        "train_idx": train_idx,
+        "val_idx": val_idx
+    }
+
+folds_dictionary[1]['val_idx'][:10], folds_dictionary[2]['val_idx'][:10]
+
+auxt = Xt.iloc[folds_dictionary[1]["train_idx"]]
+auxv = Xt.iloc[folds_dictionary[1]["val_idx"]]
+
+# ESCALAMIENTO
+#ss = StandardScaler()
+
+#ss.fit(auxt[v_])
+
+#auxt_s = ss.transform(auxt[v_])
+#auxv_s = ss.transform(auxv[v_])
+
+
+# ONE-HOT ENCODING 
+ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+
+ohe.fit(auxt[d_ + n_])
+
+
+# Todo lo que aprende de los datos va dentro del pipeline → se reajusta en cada fold
+#num_pipe = Pipeline([("imputar", SimpleImputer(strategy="median")),
+#                     ("escalar", StandardScaler())])
+
+preproc_ohe = ColumnTransformer([
+    ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), d_ + n_),
+])
+
+pipe_ohe = Pipeline([("preproc", preproc_ohe),
+                     ("modelo", LogisticRegression(max_iter=1000))])
+pipe_ohe
+
+
+res_ohe = pd.DataFrame(cross_validate(pipe_ohe, Xt, yt, cv=cv,
+                                      scoring=scoring, return_train_score=True))
+res_ohe
+
+resumen_ohe = res_ohe.filter(regex="^(train|test)_").agg(["mean", "std"])
+brecha = resumen_ohe.loc["mean", "train_roc_auc"] - resumen_ohe.loc["mean", "test_roc_auc"]
+print(f"Brecha AUC train − validación: {brecha:.3f}")
+
+resultados = {"A. One-hot": res_ohe}   # aquí se agregarán B y C para la comparación
+resumen_ohe
+
+cat_te = Pipeline([("te", TargetEncoder(random_state=787)),  
+                   ("escalar", StandardScaler())])           
+
+preproc_te = ColumnTransformer([
+    ("cat", cat_te, d_+n_)
+])
+
+pipe_te = Pipeline([("preproc", preproc_te),
+                    ("modelo", LogisticRegression(max_iter=1000))])
+pipe_te
+
+
+res_te = pd.DataFrame(cross_validate(pipe_te, Xt, yt, cv=cv,   # mismo cv → mismos folds que one-hot
+                                     scoring=scoring, return_train_score=True))
+resultados["B. Target encoding"] = res_te
+res_te.filter(regex="^(train|test)_").agg(["mean", "std"])
+
+
+comparacion = pd.DataFrame({
+    nombre: {
+        "AUC (media)": res["test_roc_auc"].mean(),
+        "AUC (sd)": res["test_roc_auc"].std(),
+        "AP (media)": res["test_average_precision"].mean(),
+        "AP (sd)": res["test_average_precision"].std(),
+        "Brecha AUC train − val": res["train_roc_auc"].mean() - res["test_roc_auc"].mean(),
+    }
+    for nombre, res in resultados.items()
+}).T
+comparacion.round(4)
+
+
+folds = np.arange(1, cv.get_n_splits() + 1)
+plt.figure(figsize=(7, 4))
+for nombre, res in resultados.items():
+    plt.plot(folds, res["test_roc_auc"], marker="o", label=nombre)
+plt.xticks(folds)
+plt.xlabel("Fold")
+plt.ylabel("ROC AUC (validación)")
+plt.title("Mismos folds para ambos modelos: comparación pareada")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+dif = resultados["B. Target encoding"]["test_roc_auc"] - resultados["A. One-hot"]["test_roc_auc"]
+print(f"Diferencia B − A por fold: {dif.round(4).tolist()}")
+print(f"Media: {dif.mean():.4f}  |  B gana en {(dif > 0).sum()} de {len(dif)} folds")
+
+
+modelos = {"A. One-hot": pipe_ohe, "B. Target encoding": pipe_te}
+ganador = comparacion["AUC (media)"].idxmax()            # la decisión se toma con CV, NO con test
+modelo_final = modelos[ganador].fit(Xt, yt)    # reentrenar con todo train
+print("Modelo elegido:", ganador)
+
+
+def get_classification_metrics(y_true, y_proba, threshold=0.5):
+    y_pred = (y_proba >= threshold).astype(int)
+    print(classification_report(y_true, y_pred, digits=3))
+    print(f"ROC AUC: {roc_auc_score(y_true, y_proba):.4f}")
+
+proba_t = pipe_ohe.predict_proba(Xt)[:, 1]
+proba_v = pipe_ohe.predict_proba(Xv)[:, 1]
+
+print("Entrenamiento (datos vistos)")
+get_classification_metrics(yt, proba_t)
+print("Prueba (datos no vistos)")
+get_classification_metrics(yv, proba_v)
