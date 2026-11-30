@@ -35,8 +35,8 @@ import fastparquet
 
 
 # ruta con archivos
-ruta_bases = "/home/brauliocb126/Documents/Diplomado/Proyecto/Bases" #cpu
-#ruta_bases = "/home/brauliocbd15/Documents/Diplomado/Proyecto/Bases" #laptop
+#ruta_bases = "/home/brauliocb126/Documents/Diplomado/Proyecto/Bases" #cpu
+ruta_bases = "/home/brauliocb/Documents/Diplomado/Proyecto/Bases" #laptop
 
 def camina_carpetas(ruta_busqueda):
     frames_ = {}
@@ -126,46 +126,30 @@ THOGAR_24 = THOGAR
 del THOGAR
 THOGAR_24.sample(n=10, random_state=787)
 
-TMODULO_24 = TMODULO_24.rename(columns=dic_mapeo_2024_tmodulo)
-
-TMODULO_24.sample(n=10,random_state=787)
-
-TSDEM_24 = TSDEM_24.rename(columns=dic_mapeo_2024_tsdem)
-
-TSDEM_24.sample(n=10,random_state=787)
-
-TVIVIENDA_24 = TVIVIENDA_24.rename(columns=dic_mapeo_2024_tvivienda)
-
-TVIVIENDA_24.sample(n=10,random_state=787)
-
-THOGAR_24 = TMODULO_24.rename(columns=dic_mapeo_2024_thogar)
-
-THOGAR_24.sample(n=10,random_state=787)
-
 # 2024, identificamos las llaves primarias y foraneas de la tablas deacuerdo a la figura de entidad relación de ENIF 2024
 print(f"TMODULO: {TMODULO_24.shape[0]}")
-print(f" - persona elegida (llavemod): {TMODULO_24.drop_duplicates(subset='id_persona_elegida').shape[0]}")
-print(f" - vivienda: {TMODULO_24.drop_duplicates(subset='id_vivienda').shape[0]}")
-print(f" - hogar: {TMODULO_24.drop_duplicates(subset='id_hogar').shape[0]}")
+print(f" - persona elegida (llavemod): {TMODULO_24.drop_duplicates(subset='LLAVEMOD').shape[0]}")
+print(f" - vivienda: {TMODULO_24.drop_duplicates(subset='LLAVEVIV').shape[0]}")
+print(f" - hogar: {TMODULO_24.drop_duplicates(subset='LLAVEHOG').shape[0]}")
 
 print(f"TSDEM: {TSDEM_24.shape[0]}")
-print(f" - persona hogar (llavesde): {TSDEM_24.drop_duplicates(subset='id_persona_hogar').shape[0]}")
-print(f" - vivienda: {TSDEM_24.drop_duplicates(subset='id_vivienda').shape[0]}")
-print(f" - hogar: {TSDEM_24.drop_duplicates(subset='id_hogar').shape[0]}")
+print(f" - persona hogar (llavesde): {TSDEM_24.drop_duplicates(subset='LLAVESDE').shape[0]}")
+print(f" - vivienda: {TSDEM_24.drop_duplicates(subset='LLAVEVIV').shape[0]}")
+print(f" - hogar: {TSDEM_24.drop_duplicates(subset='LLAVEHOG').shape[0]}")
 
 print(f"THOGAR: {THOGAR_24.shape[0]}")
-print(f" - hogar: {THOGAR_24.drop_duplicates(subset='id_hogar').shape[0]}")
-print(f" - vivienda: {THOGAR_24.drop_duplicates(subset='id_vivienda').shape[0]}")
+print(f" - hogar: {THOGAR_24.drop_duplicates(subset='LLAVEHOG').shape[0]}")
+print(f" - vivienda: {THOGAR_24.drop_duplicates(subset='LLAVEVIV').shape[0]}")
 
 print(f"TVIVIENDA: {TVIVIENDA_24.shape[0]}")
-print(f" - vivienda: {TVIVIENDA_24.drop_duplicates(subset='id_vivienda').shape[0]}")
+print(f" - vivienda: {TVIVIENDA_24.drop_duplicates(subset='LLAVEVIV').shape[0]}")
 
 # sdem con modulo
-llaves = ['id_hogar',
-          'id_vivienda',
-          'id_persona_elegida']
+llaves = ['LLAVEHOG',
+          'LLAVEVIV',
+          'LLAVEMOD']
 
-TSDEM_24 = TSDEM_24.rename(columns={'id_persona_hogar':'id_persona_elegida'})
+TSDEM_24 = TSDEM_24.rename(columns={'LLAVESDE':'LLAVEMOD'})
 
 cols_dup = TMODULO_24.columns.intersection(TSDEM_24.columns).difference(llaves)
 
@@ -178,8 +162,8 @@ enif_2024_t2 = pd.merge(left=TSDEM_24,
 enif_2024_t2
 
 # hogar con sdem-modulo
-llaves = ['id_hogar',
-          'id_vivienda']
+llaves = ['LLAVEHOG',
+          'LLAVEVIV']
 
 cols_dup = THOGAR_24.columns.intersection(enif_2024_t2.columns).difference(llaves)
 
@@ -192,7 +176,7 @@ enif_2024_t3 = pd.merge(left=enif_2024_t2,
 enif_2024_t3
 
 # vivienda con sdem-modulo-hogar
-llaves = ['id_vivienda']
+llaves = ['LLAVEVIV']
 
 cols_dup = TVIVIENDA_24.columns.intersection(enif_2024_t3.columns).difference(llaves)
 
@@ -210,451 +194,50 @@ enif_2024_full.columns
 
 del TMODULO_24, TSDEM_24, THOGAR_24, enif_2024_t2, TVIVIENDA_24, enif_2024_t3, enif_2024_t4
 
-enif_2012_full.shape, enif_2015_full.shape, enif_2018_full.shape, enif_2021_full.shape, enif_2024_full.shape
-
-# primero se igualan los nombres de las llaves para que no se pierda el identificador unico
-#df_enif = pd.concat([enif_2012_full, enif_2015_full, enif_2018_full, enif_2021_full, enif_2024_full], ignore_index=True, axis=0)
-#df_enif.columns.unique(), df_enif.shape[1]
-
-#del enif_2012_full, enif_2015_full, enif_2018_full,enif_2021_full, enif_2024_full
-
-mapeo = pd.read_csv(
-    ruta_bases + "/inegi_20260906/ENIF_mapeo_cantidad_creditos_2012_2024.csv"
-)
-
-# Siete categorías comunes a los cuatro años
-tipos = [
-    "tarjeta_credito_bancaria",
-    "tarjeta_credito_departamental",
-    "credito_nomina",
-    "credito_personal",
-    "credito_automotriz",
-    "credito_vivienda",
-    "credito_grupal"
-]
-
-# Obtener las columnas de cantidad
-columnas_cantidad = {}
-
-for anio in [2012, 2015, 2018, 2021]:
-
-    seleccion = mapeo.loc[
-        (mapeo["anio"] == anio)
-        & (mapeo["tipo_medicion"] == "cantidad")
-        & (mapeo["tipo_producto"].isin(tipos))
+# Las preguntas que hay que sumar y considerar para generar la variable respuesta de cantidad de creditos
+producto_cred = [
+    "P6_2_1",
+    "P6_2_2",
+    "P6_2_3",
+    "P6_2_4",
+    "P6_2_5",
+    "P6_2_6",
+    "P6_2_7",
+    "P6_2_8",
+    "P6_2_9"
     ]
 
-    columnas_cantidad[anio] = (
-        seleccion.set_index("tipo_producto")
-        .loc[tipos, "snake_case_final"]
-        .tolist()
-    )
+# Se recodifica para facilitar la suma en cad una de las columnas
+for col in producto_cred:
+    enif_2024_full[col] = enif_2024_full[col].replace({2: 0})
+    display(enif_2024_full[col].value_counts(dropna=False))
 
-columnas_tenencia = {
-    2012: [
-        "credito_tarjeta_credito_banco",
-        "credito_tarjeta_credito_departamental_tienda",
-        "credito_nomina",
-        "credito_personal",
-        "credito_automotriz",
-        "credito_hipotecario",
-        "credito_grupal_comunal_compartamos"
-    ],
+enif_2024_full['cantidad_creditos'] = enif_2024_full[producto_cred].sum(axis=1)
 
-    2015: [
-        "tiene_tarjeta_credito_bancaria",
-        "tiene_tarjeta_credito_departamental",
-        "tiene_credito_nomina",
-        "tiene_credito_personal",
-        "tiene_credito_auto",
-        "tiene_credito_hipotecario",
-        "tiene_credito_grupal"
-    ],
+# Generamos la variable binaria de tener o no productos de crédito
+enif_2024_full['tiene_creditos'] = np.where(enif_2024_full['cantidad_creditos'] > 0, 1, 0)
 
-    2018: [
-        "tenencia_tarjeta_credito_bancaria_categorias_historicas",
-        "tiene_tarjeta_credito_departamental",
-        "tiene_credito_nomina",
-        "credito_personal",
-        "credito_automotriz",
-        "tiene_credito_vivienda",
-        "tiene_credito_grupal"
-    ],
+# MacroVariable de variable objetivo
+y1_ = ['tiene_creditos']
+y2_ = ['cantidad_creditos']
 
-    2021: [
-        "credito_contratado_internet_aplicacion_prestadero_doopla_tarjeta_banco",
-        "tiene_tarjeta_credito_departamental",
-        "tiene_credito_nomina",
-        "tiene_credito_personal",
-        "tiene_credito_automotriz",
-        "tiene_credito_vivienda",
-        "tiene_credito_grupal"
-    ]
-}
+print(f'2024\n{enif_2024_full[y1_].value_counts()}')
 
-def calcular_productos_credito(df, anio):
+df = enif_2024_full.drop(columns=producto_cred).copy()
 
-    df = df.copy()
-
-    cantidades = columnas_cantidad[anio]
-    tenencias = columnas_tenencia[anio]
-
-    # Comprobar que existan las columnas
-    columnas = cantidades + tenencias
-
-    faltantes = [
-        c for c in columnas
-        if c not in df.columns
-    ]
-
-    if faltantes:
-        raise KeyError(
-            f"ENIF {anio}: faltan columnas: {faltantes}"
-        )
-
-    resultados = pd.DataFrame(index=df.index)
-
-    for tipo, col_cantidad, col_tenencia in zip(
-        tipos, cantidades, tenencias
-    ):
-
-        cantidad = pd.to_numeric(
-            df[col_cantidad],
-            errors="coerce"
-        )
-
-        tenencia = pd.to_numeric(
-            df[col_tenencia],
-            errors="coerce"
-        )
-
-        # Si tiene el producto, utilizar cantidad positiva
-        valor = cantidad.where(
-            tenencia.eq(1) & cantidad.gt(0)
-        )
-
-        # Si declara que NO tiene el producto, asignar cero
-        valor.loc[tenencia.eq(2)] = 0
-
-        resultados[tipo] = valor
-
-    # Sumar solo cuando las siete categorías sean conocidas
-    df["numero_productos_credito"] = (
-        resultados.sum(
-            axis=1,
-            min_count=len(tipos)
-        )
-        .astype("Int64")
-    )
-
-    print(f"ENIF {anio}")
-    print("Observaciones:", len(df))
-    print(
-        "Totales calculados:",
-        df["numero_productos_credito"].notna().sum()
-    )
-    print(
-        "Totales pendientes:",
-        df["numero_productos_credito"].isna().sum()
-    )
-
-    return df
-
-enif_2012_full = calcular_productos_credito(
-    enif_2012_full, 2012
-)
-
-enif_2015_full = calcular_productos_credito(
-    enif_2015_full, 2015
-)
-
-enif_2018_full = calcular_productos_credito(
-    enif_2018_full, 2018
-)
-
-enif_2021_full = calcular_productos_credito(
-    enif_2021_full, 2021
-)
-
-enif_2018_full[
-    "numero_productos_credito"
-].value_counts(dropna=False).sort_index()
-
-bases = {
-    2012: enif_2012_full,
-    2015: enif_2015_full,
-    2018: enif_2018_full,
-    2021: enif_2021_full
-}
-
-resumen = []
-
-for anio, df in bases.items():
-
-    y = df["numero_productos_credito"]
-
-    resumen.append({
-        "anio": anio,
-        "observaciones": len(df),
-        "validos": y.notna().sum(),
-        "sin_creditos": y.eq(0).sum(),
-        "promedio": y.mean(),
-        "mediana": y.median(),
-        "maximo": y.max()
-    })
-
-pd.DataFrame(resumen)
-
-print(enif_2012_full['numero_productos_credito'].describe())
-
-print(enif_2015_full['numero_productos_credito'].describe())
-
-print(enif_2018_full['numero_productos_credito'].describe())
-
-print(enif_2021_full['numero_productos_credito'].describe())
+df
 
 del enif_2024_full
 
-# MacroVariable de variable objetivo
-y_ = ['numero_productos_credito']
-
-print(f'2012\n{enif_2012_full[y_].value_counts()}')
-print(f'2015\n{enif_2015_full[y_].value_counts()}')
-print(f'2018\n{enif_2018_full[y_].value_counts()}')
-print(f'2021\n{enif_2021_full[y_].value_counts()}')
-
-print(f'2012\n{enif_2012_full[y_].isna().sum()}\n')
-print(f'2015\n{enif_2015_full[y_].isna().sum()}\n')
-print(f'2018\n{enif_2018_full[y_].isna().sum()}\n')
-print(f'2021\n{enif_2021_full[y_].isna().sum()}\n')
-
-enif_2012_full[y_] = enif_2012_full[y_].fillna(0)
-enif_2015_full[y_] = enif_2015_full[y_].fillna(0)
-enif_2018_full[y_] = enif_2018_full[y_].fillna(0)
-enif_2021_full[y_] = enif_2021_full[y_].fillna(0)
-
-print(f'2012\n{enif_2012_full[y_].value_counts()}')
-print(f'2015\n{enif_2015_full[y_].value_counts()}')
-print(f'2018\n{enif_2018_full[y_].value_counts()}')
-print(f'2021\n{enif_2021_full[y_].value_counts()}')
-
-# <%-!!-%> Chat GPT aquí vas a realizar los modificaciones con el nuevo snake_case  <%-!!-%> #
-# Todos los mapeos vienen integrados en esta celda; no necesitas cargar un CSV adicional.
-cambios_snake_aprobados = {2012: {'ahorro_cuenta_ahorro': 'tiene_cuenta_ahorro',
-        'credito_abrilde_atraso_pago_credito_automotriz': 'atraso_pago_12m_credito_automotriz',
-        'credito_abrilde_atraso_pago_credito_grupal_comunal_compartamos': 'atraso_pago_12m_credito_grupal',
-        'credito_abrilde_atraso_pago_credito_hipotecario': 'atraso_pago_12m_credito_hipotecario',
-        'credito_abrilde_atraso_pago_credito_nomina': 'atraso_pago_12m_credito_nomina',
-        'credito_abrilde_atraso_pago_credito_personal': 'atraso_pago_12m_credito_personal',
-        'credito_abrilde_atraso_pago_tarjeta_credito_banco': 'atraso_pago_12m_tarjeta_credito_bancaria',
-        'credito_abrilde_atraso_pago_tarjeta_credito_departamental_tienda': 'atraso_pago_12m_tarjeta_credito_departamental',
-        'credito_automotriz': 'tiene_credito_automotriz',
-        'credito_grupal_comunal_compartamos': 'tiene_credito_grupal',
-        'credito_hipotecario': 'tiene_credito_hipotecario',
-        'credito_nomina': 'tiene_credito_nomina',
-        'credito_personal': 'tiene_credito_personal',
-        'credito_tarjeta_credito_banco': 'tiene_tarjeta_credito_bancaria',
-        'credito_tarjeta_credito_departamental_tienda': 'tiene_tarjeta_credito_departamental',
-        'credito_uso_tarjeta_credito_banco_departamental_hacer_compras_establecimientos_comerciales': 'usa_tarjeta_credito_para_compras',
-        'credito_uso_tarjeta_credito_banco_departamental_pagar_gasto_negocio': 'usa_tarjeta_credito_para_gasto_negocio',
-        'credito_uso_tarjeta_credito_banco_departamental_pagar_servicios_agua_luz': 'usa_tarjeta_credito_para_pago_servicios',
-        'cuenta_cheques': 'tiene_cuenta_cheques',
-        'cuenta_sabe_derecho_cambiar_cuenta_nomina_banco_prefiera_gratuita': 'conoce_derecho_portabilidad_nomina',
-        'finanzas_deposito_plazo_fijo': 'tiene_deposito_plazo_fijo',
-        'finanzas_fondo_inversion': 'tiene_fondo_inversion',
-        'numero_credito_automotriz': 'cantidad_creditos_automotrices',
-        'numero_credito_grupal_comunal_compartamos': 'cantidad_creditos_grupales',
-        'numero_credito_hipotecario': 'cantidad_creditos_hipotecarios',
-        'numero_credito_nomina': 'cantidad_creditos_nomina',
-        'numero_credito_personal': 'cantidad_creditos_personales',
-        'numero_cuenta_ahorro': 'cantidad_ahorro',
-        'numero_cuenta_cheques': 'cantidad_cheques',
-        'numero_cuenta_nomina_depositan_sueldo_pension': 'cantidad_cuentas_nomina_pension',
-        'numero_deposito_plazo_fijo': 'cantidad_depositos_plazo_fijo',
-        'numero_fondo_inversion': 'cantidad_fondos_inversion',
-        'numero_otros_creditos': 'cantidad_otros_creditos',
-        'numero_tarjeta_credito_banco': 'cantidad_tarjetas_credito_bancarias',
-        'numero_tarjeta_credito_departamental_tienda_autoservicio': 'cantidad_tarjetas_credito_departamentales',
-        'retiro_cuenta_nomina_depositan_sueldo': 'tiene_cuenta_nomina_o_pension',
-        'retiro_uso_tarjeta_credito_banco_departamental_hacer_retiros_cajeros_automaticos': 'usa_tarjeta_credito_para_retiro_efectivo'},
- 2015: {'ahorro_cuantas_os_cuenta_ahorro': 'cantidad_ahorro',
-        'ahorro_cuenta_ahorro': 'tiene_cuenta_ahorro',
-        'atrasar_pago_credito_auto': 'atraso_pago_12m_credito_automotriz',
-        'atrasar_pago_credito_bancaria': 'atraso_pago_12m_tarjeta_credito_bancaria',
-        'atrasar_pago_credito_departamental': 'atraso_pago_12m_tarjeta_credito_departamental',
-        'atrasar_pago_credito_grupal': 'atraso_pago_12m_credito_grupal',
-        'atrasar_pago_credito_hipotecario': 'atraso_pago_12m_credito_hipotecario',
-        'atrasar_pago_credito_nomina': 'atraso_pago_12m_credito_nomina',
-        'atrasar_pago_credito_personal': 'atraso_pago_12m_credito_personal',
-        'cantidad_credito_auto': 'cantidad_creditos_automotrices',
-        'cantidad_credito_grupal': 'cantidad_creditos_grupales',
-        'cantidad_credito_hipotecario': 'cantidad_creditos_hipotecarios',
-        'cantidad_credito_nomina': 'cantidad_creditos_nomina',
-        'cantidad_credito_otro_abierto': 'cantidad_otros_creditos',
-        'cantidad_credito_personal': 'cantidad_creditos_personales',
-        'cantidad_tarjeta_credito_bancaria': 'cantidad_tarjetas_credito_bancarias',
-        'cantidad_tarjeta_credito_departamental': 'cantidad_tarjetas_credito_departamentales',
-        'cuenta_cheques': 'tiene_cuenta_cheques',
-        'cuenta_cuantas_os_cuenta_cheques': 'cantidad_cheques',
-        'finanzas_cuantas_os_depositos_plazo_fijo': 'cantidad_depositos_plazo_fijo',
-        'finanzas_cuantas_os_fondos_inversion': 'cantidad_fondos_inversion',
-        'retiro_cuantas_os_cuenta_nomina_pension': 'cantidad_cuentas_nomina_pension',
-        'retiro_cuenta_nomina_pension_depositan': 'tiene_cuenta_nomina_o_pension',
-        'sabe_puede_cambiar_cuenta_tarjeta_nomina_banco_prefiera_forma_gratuita': 'conoce_derecho_portabilidad_nomina',
-        'tiempo_resolucion_queja_judicial': 'tiempo_resolucion_queja_autoridad_judicial',
-        'tiene_credito_auto': 'tiene_credito_automotriz',
-        'tiene_cuenta_deposito_plazo_fijo': 'tiene_deposito_plazo_fijo',
-        'tiene_cuenta_fondo_inversion': 'tiene_fondo_inversion',
-        'usa_tarjeta_credito_compras': 'usa_tarjeta_credito_para_compras',
-        'usa_tarjeta_credito_negocio': 'usa_tarjeta_credito_para_gasto_negocio',
-        'usa_tarjeta_credito_retiro_efectivo': 'usa_tarjeta_credito_para_retiro_efectivo',
-        'usa_tarjeta_credito_servicios': 'usa_tarjeta_credito_para_pago_servicios'},
- 2018: {'atraso_pago_ultimos_12_meses_credito_automotriz': 'atraso_pago_12m_credito_automotriz',
-        'atraso_pago_ultimos_12_meses_credito_grupal': 'atraso_pago_12m_credito_grupal',
-        'atraso_pago_ultimos_12_meses_credito_nomina': 'atraso_pago_12m_credito_nomina',
-        'atraso_pago_ultimos_12_meses_credito_personal': 'atraso_pago_12m_credito_personal',
-        'atraso_pago_ultimos_12_meses_tarjeta_credito_departamental': 'atraso_pago_12m_tarjeta_credito_departamental',
-        'credito_atraso_pago_credito_vivienda_infonavit_fovissste_banco_otra_institucion': 'atraso_pago_12m_credito_vivienda',
-        'credito_atraso_pago_tarjeta_credito_banco': 'atraso_pago_12m_tarjeta_credito_bancaria',
-        'credito_automotriz': 'tiene_credito_automotriz',
-        'credito_cuantas_tarjetas_credito_bancarias': 'cantidad_tarjetas_credito_bancarias',
-        'credito_cuantas_tarjetas_credito_departamental_tienda_autoservicio': 'cantidad_tarjetas_credito_departamentales',
-        'credito_cuantos_creditos_grupales_comunales_solidarios_compartamos': 'cantidad_creditos_grupales',
-        'credito_cuantos_creditos_vivienda_infonavit_fovissste_banco_otra_institucion': 'cantidad_creditos_vivienda',
-        'credito_personal': 'tiene_credito_personal',
-        'cuenta_cuantas_cuenta_tarjetas_nomina_depositan_sueldo': 'cantidad_cuentas_nomina',
-        'cuenta_cuantas_cuenta_tarjetas_recibir_apoyos_gobierno': 'cantidad_cuentas_apoyos_gobierno',
-        'finanzas_cuantos_depositos_plazo_fijo_puede_retirar_determinadas_fechas': 'cantidad_depositos_plazo_fijo',
-        'finanzas_cuantos_fondos_inversion_acciones_casa_bolsa': 'cantidad_fondos_inversion',
-        'frecuencia_atraso_credito_grupal': 'frecuencia_atraso_12m_credito_grupal',
-        'frecuencia_atraso_credito_nomina': 'frecuencia_atraso_12m_credito_nomina',
-        'frecuencia_atraso_credito_personal': 'frecuencia_atraso_12m_credito_personal',
-        'frecuencia_atraso_credito_vivienda': 'frecuencia_atraso_12m_credito_vivienda',
-        'frecuencia_atraso_otro_credito': 'frecuencia_atraso_12m_credito_automotriz',
-        'frecuencia_atraso_tarjeta_bancaria': 'frecuencia_atraso_12m_tarjeta_credito_bancaria',
-        'frecuencia_atraso_tarjeta_departamental': 'frecuencia_atraso_12m_tarjeta_credito_departamental',
-        'numero_cuantas_cuenta_ahorro': 'cantidad_ahorro',
-        'numero_cuantas_cuenta_cheques': 'cantidad_cheques',
-        'numero_cuantos_creditos_automotrices': 'cantidad_creditos_automotrices',
-        'numero_cuantos_creditos_nomina': 'cantidad_creditos_nomina',
-        'numero_cuantos_creditos_personales': 'cantidad_creditos_personales',
-        'retiro_cuantas_cuenta_tarjetas_pension_depositan_pension': 'cantidad_cuentas_pension',
-        'sabe_puede_cambiar_cuenta_tarjeta_nomina_banco_prefiera_forma_gratuita': 'conoce_derecho_portabilidad_nomina',
-        'tenencia_tarjeta_credito_bancaria_categorias_historicas': 'tiene_tarjeta_credito_bancaria',
-        'tiene_cuenta_deposito_plazo_fijo': 'tiene_deposito_plazo_fijo',
-        'tiene_cuenta_fondo_inversion': 'tiene_fondo_inversion'},
- 2021: {'ahorro_cuenta_ahorro_tarjeta_debito_tarjeta_plastico_puede_retirar_dinero': 'tarjeta_debito_asociada_ahorro',
-        'atraso_pago_ultimos_12_meses_credito_automotriz': 'atraso_pago_12m_credito_automotriz',
-        'atraso_pago_ultimos_12_meses_credito_grupal': 'atraso_pago_12m_credito_grupal',
-        'atraso_pago_ultimos_12_meses_credito_nomina': 'atraso_pago_12m_credito_nomina',
-        'atraso_pago_ultimos_12_meses_credito_personal': 'atraso_pago_12m_credito_personal',
-        'atraso_pago_ultimos_12_meses_credito_vivienda': 'atraso_pago_12m_credito_vivienda',
-        'atraso_pago_ultimos_12_meses_tarjeta_credito_departamental': 'atraso_pago_12m_tarjeta_credito_departamental',
-        'credito_atraso_pago_credito_automotriz': 'frecuencia_atraso_12m_credito_automotriz',
-        'credito_atraso_pago_credito_grupal_comunal_solidario_compartamos': 'frecuencia_atraso_12m_credito_grupal',
-        'credito_atraso_pago_credito_nomina': 'frecuencia_atraso_12m_credito_nomina',
-        'credito_atraso_pago_tarjeta_credito_banco': 'atraso_pago_12m_tarjeta_credito_bancaria',
-        'credito_contratado_internet_aplicacion_prestadero_doopla_tarjeta_banco': 'tiene_tarjeta_credito_bancaria',
-        'credito_cuantas_os_credito_grupal_comunal_solidario_compartamos': 'cantidad_creditos_grupales',
-        'credito_cuantas_os_credito_vivienda_infonavit_fovissste_banco_otra_institucion': 'cantidad_creditos_vivienda',
-        'credito_cuantas_os_tarjeta_credito_banco': 'cantidad_tarjetas_credito_bancarias',
-        'credito_cuantas_os_tarjeta_credito_departamental_tienda_autoservicio': 'cantidad_tarjetas_credito_departamentales',
-        'cuenta_cheques_tarjeta_debito_tarjeta_plastico_puede_retirar_dinero': 'tarjeta_debito_asociada_cheques',
-        'cuenta_contrato_ultima_cuenta': 'canal_contratacion_ultima_cuenta',
-        'cuenta_cuantas_cuenta_tarjetas_nomina_depositan_sueldo': 'cantidad_cuentas_nomina',
-        'cuenta_cuantas_cuenta_tarjetas_recibir_apoyos_gobierno': 'cantidad_cuentas_apoyos_gobierno',
-        'cuenta_tarjeta_nomina_debito_tarjeta_plastico_puede_retirar_dinero': 'tarjeta_debito_asociada_nomina',
-        'cuenta_tarjeta_recibir_debito_tarjeta_plastico_puede_retirar_dinero': 'tarjeta_debito_asociada_apoyos_gobierno',
-        'finanzas_cuantos_depositos_plazo_fijo_puede_retirar_determinadas_fechas': 'cantidad_depositos_plazo_fijo',
-        'finanzas_cuantos_fondos_inversion_acciones_casa_bolsa': 'cantidad_fondos_inversion',
-        'frecuencia_atraso_credito_personal': 'frecuencia_atraso_12m_credito_personal',
-        'frecuencia_atraso_credito_vivienda': 'frecuencia_atraso_12m_credito_vivienda',
-        'frecuencia_atraso_tarjeta_credito_bancaria': 'frecuencia_atraso_12m_tarjeta_credito_bancaria',
-        'frecuencia_atraso_tarjeta_departamental': 'frecuencia_atraso_12m_tarjeta_credito_departamental',
-        'numero_cuantas_cuenta_ahorro': 'cantidad_ahorro',
-        'numero_cuantas_cuenta_cheques': 'cantidad_cheques',
-        'numero_cuantas_os_credito_automotriz': 'cantidad_creditos_automotrices',
-        'numero_cuantas_os_credito_nomina': 'cantidad_creditos_nomina',
-        'numero_cuantas_os_credito_personal': 'cantidad_creditos_personales',
-        'retiro_cuantas_cuenta_tarjetas_pension_depositan_pension': 'cantidad_cuentas_pension',
-        'retiro_cuenta_tarjeta_pension_debito_tarjeta_plastico_puede_retirar_dinero': 'tarjeta_debito_asociada_pension',
-        'sabe_puede_cambiar_cuenta_tarjeta_nomina_banco_prefiera_forma_gratuita': 'conoce_derecho_portabilidad_nomina',
-        'tiene_cuenta_deposito_plazo_fijo': 'tiene_deposito_plazo_fijo',
-        'tiene_cuenta_fondo_inversion': 'tiene_fondo_inversion'},
- 2024: {'atraso_pago_ultimos_12_meses_credito_automotriz': 'atraso_pago_12m_credito_automotriz',
-        'atraso_pago_ultimos_12_meses_credito_grupal': 'atraso_pago_12m_credito_grupal',
-        'atraso_pago_ultimos_12_meses_credito_nomina': 'atraso_pago_12m_credito_nomina',
-        'atraso_pago_ultimos_12_meses_credito_personal': 'atraso_pago_12m_credito_personal',
-        'atraso_pago_ultimos_12_meses_credito_vivienda': 'atraso_pago_12m_credito_vivienda',
-        'atraso_pago_ultimos_12_meses_tarjeta_credito_bancaria': 'atraso_pago_12m_tarjeta_credito_bancaria',
-        'atraso_pago_ultimos_12_meses_tarjeta_credito_departamental': 'atraso_pago_12m_tarjeta_credito_departamental',
-        'frecuencia_atraso_pago_ultimos_12_meses_credito_automotriz': 'frecuencia_atraso_12m_credito_automotriz',
-        'frecuencia_atraso_pago_ultimos_12_meses_credito_grupal': 'frecuencia_atraso_12m_credito_grupal',
-        'frecuencia_atraso_pago_ultimos_12_meses_credito_nomina': 'frecuencia_atraso_12m_credito_nomina',
-        'frecuencia_atraso_pago_ultimos_12_meses_credito_personal': 'frecuencia_atraso_12m_credito_personal',
-        'frecuencia_atraso_pago_ultimos_12_meses_credito_vivienda': 'frecuencia_atraso_12m_credito_vivienda',
-        'frecuencia_atraso_pago_ultimos_12_meses_tarjeta_credito_bancaria': 'frecuencia_atraso_12m_tarjeta_credito_bancaria',
-        'frecuencia_atraso_pago_ultimos_12_meses_tarjeta_credito_departamental': 'frecuencia_atraso_12m_tarjeta_credito_departamental',
-        'sabe_puede_cambiar_cuenta_tarjeta_nomina_banco_prefiera_forma_gratuita': 'conoce_derecho_portabilidad_nomina',
-        'tiene_cuenta_deposito_plazo_fijo': 'tiene_deposito_plazo_fijo',
-        'tiene_cuenta_fondo_inversion': 'tiene_fondo_inversion'}}
-
-llaves_enif_protegidas = {
-    'folio', 'numero_control_vivienda', 'upm_identificador',
-    'numero_vivienda_seleccionada', 'numero_hogar_vivienda',
-    'numero_renglon_persona', 'numero_renglon_persona_elegida',
-    'numero_renglon_informante', 'id_vivienda', 'id_hogar', 'id_persona_hogar',
-}
-
-def aplicar_snake_case_aprobado(df, anio):
-    """Renombra columnas presentes, sin cambiar llaves, datos, filas o número de columnas."""
-    if not isinstance(df, pd.DataFrame):
-        raise TypeError(f"ENIF {anio}: se esperaba un DataFrame")
-    if not df.columns.is_unique:
-        raise ValueError(f"ENIF {anio}: hay columnas duplicadas ANTES del renombrado")
-    renombres = cambios_snake_aprobados[anio]
-    cambios_presentes = {viejo: nuevo for viejo, nuevo in renombres.items()
-                         if viejo in df.columns and viejo != nuevo}
-    llaves_afectadas = set(cambios_presentes) & llaves_enif_protegidas
-    if llaves_afectadas:
-        raise ValueError(f"Intento de renombrar llaves protegidas: {llaves_afectadas}")
-    nuevas_columnas = [cambios_presentes.get(c, c) for c in df.columns]
-    if len(nuevas_columnas) != len(set(nuevas_columnas)):
-        repetidas = sorted({c for c in nuevas_columnas if nuevas_columnas.count(c) > 1})
-        raise ValueError(f"ENIF {anio}: el renombrado generaría columnas duplicadas: {repetidas}")
-    resultado = df.rename(columns=cambios_presentes)
-    assert resultado.shape == df.shape, 'Cambiaron las dimensiones del DataFrame'
-    assert all(k in resultado.columns for k in llaves_enif_protegidas if k in df.columns)
-    print(f"ENIF {anio}: {len(cambios_presentes)} columnas renombradas de {len(renombres)} propuestas; "
-          f"{len(df)} registros sin modificación")
-    ausentes = sorted(set(renombres).difference(df.columns))
-    if ausentes:
-        print(f"  Nota: {len(ausentes)} nombres anteriores no están en este DataFrame "
-              '(pueden haberse eliminado como duplicados durante los merges, o estar ya renombrados).')
-    return resultado
-
-# Aplicación a los cuatro DataFrames existentes:
-enif_2012_full = aplicar_snake_case_aprobado(enif_2012_full, 2012)
-enif_2015_full = aplicar_snake_case_aprobado(enif_2015_full, 2015)
-enif_2018_full = aplicar_snake_case_aprobado(enif_2018_full, 2018)
-enif_2021_full = aplicar_snake_case_aprobado(enif_2021_full, 2021)
-
-# ENIF 2024: configuración preparada, pero llamada COMENTADA porque eliminaste enif_2024_full.
-# Cuando vuelvas a cargarlo, elimina solamente el # de la línea siguiente:
-# enif_2024_full = aplicar_snake_case_aprobado(enif_2024_full, 2024)
-
-print('Homologación de nombres terminada: los valores originales se conservan.')
-
-
-# primero se igualan los nombres de las llaves para que no se pierda el identificador unico
-#df = pd.concat([enif_2012_full, enif_2015_full, enif_2018_full, enif_2021_full, enif_2024_full], ignore_index=True, axis=0)
-df = pd.concat([enif_2012_full, enif_2015_full, enif_2018_full, enif_2021_full], ignore_index=True, axis=0)
-print(f'{df.shape}\n {df.columns.unique()}')
-
-del enif_2012_full, enif_2015_full, enif_2018_full, enif_2021_full
-
 # primero se genera la llave única por encuesta y se eliminan las demás variables de identificación de unicidad
 df.sample(n=10, random_state=787)
+
+df.shape
+
+df.shape
+
+# Eliminamos columnas repetidas
+df.columns.tolist()
 
 # se genera llave única con reset_index
 df = df.copy()
@@ -666,320 +249,39 @@ print(f'Valores únicos index: {df['index'].drop_duplicates().shape[0]}\nValores
 
 um_ = ['index']
 
-# identificamos las columnas que solo son llaves y no son informacion real
-print(llaves_enif_protegidas)
-
 todas_ = df.columns.to_list()
 
-def obtener_llaves(obj):
-    """
-    Permite recibir las llaves protegidas como
-    lista, conjunto o diccionario por año.
-    """
-
-    if isinstance(obj, dict):
-        resultado = set()
-
-        for valor in obj.values():
-            resultado.update(obtener_llaves(valor))
-
-        return resultado
-
-    if isinstance(obj, (list, tuple, set, pd.Index)):
-        return set(obj)
-
-    return {obj}
-
-
-excluidas = obtener_llaves(llaves_enif_protegidas)
-
-excluidas.update({
-    "index",
-    "numero_productos_credito"
-})
-
-def contiene(nombre, *palabras):
-
-    return any(
-        re.search(
-            rf"(^|_){re.escape(palabra)}(_|$)",
-            nombre
-        )
-        for palabra in palabras
-    )
-
-def clasificar_variable(nombre):
-
-    nombre = nombre.lower()
-
-    # Variables previamente clasificadas
-    if nombre in excluidas:
-        return "excluida"
-
-    # Identificadores adicionales
-    if (
-        nombre.startswith("id_")
-        or contiene(
-            nombre,
-            "folio",
-            "identificador",
-            "control",
-            "upm",
-            "renglon",
-            "consecutivo",
-            "clave"
-        )
-    ):
-        return "identificador"
-
-    # Sexo
-    if contiene(nombre, "sexo", "genero"):
-        return "sexo"
-
-    # Rangos de edad: son categorías
-    if (
-        "rango_edad" in nombre
-        or "grupo_edad" in nombre
-        or "categoria_edad" in nombre
-    ):
-        return "categorica"
-
-    # Edad en años
-    if contiene(nombre, "edad", "edades"):
-        return "edad"
-
-    # Fechas, diferentes de tiempo transcurrido
-    if contiene(nombre, "fecha"):
-        return "fecha"
-
-    # Variables de ponderación
-    if (
-        "factor_expansion" in nombre
-        or "ponderador" in nombre
-    ):
-        return "ponderador"
-
-    # Tiempo transcurrido
-    if contiene(
-        nombre,
-        "tiempo",
-        "duracion",
-        "minutos",
-        "horas",
-        "dias",
-        "meses",
-        "anios",
-        "anos",
-        "plazo",
-        "antiguedad",
-        "transcurso"
-    ):
-        return "tiempo"
-
-    # Distancias
-    if contiene(
-        nombre,
-        "distancia",
-        "kilometros",
-        "metros",
-        "km"
-    ):
-        return "distancia"
-
-    # Variables cuya semántica no permite
-    # inferir con seguridad una cantidad
-    if nombre == "numero_servicio_internet_fijo":
-        return "revision"
-
-    # Cantidades
-    if (
-        nombre.startswith((
-            "numero_",
-            "num_",
-            "cantidad_",
-            "total_",
-            "cuantos_",
-            "cuantas_"
-        ))
-        or contiene(nombre, "cantidad", "conteo", "cuantos")
-        or "cuantas_viven" in nombre
-    ):
-        return "cantidad"
-
-    # Tener o no tener / Sí o No
-    if nombre.startswith((
-        "tiene_",
-        "tuvo_",
-        "posee_",
-        "dispone_",
-        "cuenta_con_",
-        "es_",
-        "esta_",
-        "utiliza_",
-        "usa_",
-        "conoce_",
-        "sabe_",
-        "recibio_",
-        "solicito_"
-    )):
-        return "binaria"
-
-    # Variables monetarias o continuas
-    if contiene(
-        nombre,
-        "monto",
-        "importe",
-        "ingreso",
-        "gasto",
-        "saldo",
-        "tasa",
-        "porcentaje",
-        "precio",
-        "valor"
-    ):
-        return "continua"
-
-    # Variables categóricas
-    if contiene(
-        nombre,
-        "categoria",
-        "clasificacion",
-        "tipo",
-        "clase",
-        "nivel",
-        "grupo",
-        "estado",
-        "entidad",
-        "municipio",
-        "localidad",
-        "pais",
-        "region",
-        "lugar",
-        "ubicacion",
-        "institucion",
-        "banco",
-        "sector",
-        "ocupacion",
-        "escolaridad",
-        "parentesco",
-        "motivo",
-        "razon",
-        "frecuencia",
-        "estrato",
-        "tamano",
-        "aprobo",
-        "compro",
-        "otro",
-        "anio",
-        "uso",
-        "leccion",
-        "negacion",
-        "favor_digame",
-        "credito_ocupo",
-        "credito_no_",
-        "credito_negaron_",
-        "queja",
-        "_tiene_",
-        "covid",
-        "fuente",
-        "ha_",
-        "reclamado",
-        "emergencia",
-        "urgencia",
-        "atraso",
-        "no_vende_",
-        "pidio_dinero",
-        "no_tiene"
-    ):
-        return "categorica"
-
-    # Cuando el nombre no es suficiente
-    return "revision"
-
-tabla_clasificacion = pd.DataFrame({
-    "variable": todas_
-})
-
-tabla_clasificacion["categoria"] = (
-    tabla_clasificacion["variable"]
-    .apply(clasificar_variable)
-)
-
-print(tabla_clasificacion)
-
-print(tabla_clasificacion[tabla_clasificacion['categoria']=='revision'])
-
-# tabal que se uso para revisar
-#tabla_clasificacion[tabla_clasificacion['categoria']=='revision'].to_excel(ruta_bases+'/tabla_clasficiacion.xlsx', index=False)
-
-tabla_clasificacion['categoria'] = tabla_clasificacion['categoria'].replace('revision','categorica')
-
-print(tabla_clasificacion[tabla_clasificacion['categoria']=='revision'])
-
-print(tabla_clasificacion)
-
-categorias = tabla_clasificacion['categoria'].drop_duplicates()
-
-print(categorias)
-
-variables_por_categoria = {
-    categoria: grupo["variable"].tolist()
-
-    for categoria, grupo in (
-        tabla_clasificacion.groupby("categoria")
-    )
-}
-
-# cambiamos el nombre de la variable stroke que es la vairable objetivo
-#columna_objetivo = y_[0]
-#df.rename(columns={columna_objetivo : 'y'}, inplace=True)
-df['y'] = df[y_]
-
-#col_unidad_muestral = um_[0]
-#df.rename(columns={col_unidad_muestral : 'um'}, inplace=True
-df['um'] = df['index']
+for c in df.columns:
+    print(c, df[c].map(type).unique().tolist())
 
 # Unidad Muestral
-um_ = ['um']
+um_ = ['index']
 
 # Variable Objetivo
-y_ = ['y']
+y_ = ['tiene_creditos']
 
 # Variables eliminadas
-dilit_ = (variables_por_categoria.get("identificador", [])
-    + variables_por_categoria.get("excluida", [])
-    + variables_por_categoria.get("ponderador", [])
-)
-
-# Variables categóricas
-c_ = (
-    variables_por_categoria.get("sexo", [])
-    + variables_por_categoria.get("binaria", [])
-    + variables_por_categoria.get("categorica", [])
-)
+dilit_ = ['anio','EDAD',
+          'LLAVEHOG','LLAVEVIV','LLAVEMOD',
+          'FAC_HOG','FAC_PER','FAC_VIV',
+          'VIV_SEL','FOLIO','EST_DIS','UPM_DIS','N_REN','HOGAR',
+          'FILTRO_S5_1','FILTRO_S5_2','FILTRO_S5_3','FILTRO_S6_1','FILTRO_S8_1','FILTRO_S9_1']
 
 # Variables numéricas
-v_ = (
-    variables_por_categoria.get("edad", [])
-    + variables_por_categoria.get("tiempo", [])
-    + variables_por_categoria.get("distancia", [])
-    + variables_por_categoria.get("cantidad", [])
-    + variables_por_categoria.get("continua", [])
-)
+v_ = ['P0_1','P0_2','P0_3','P0_4_1A','P1_1','P1_3','P2_8','EDAD_V','P3_11A','P5_11','P10_6_1','P10_9_1','P10_9_2']
 
+# Variables categóricas
+c_ = df.drop(columns=um_ + y_ + dilit_ + v_ + y2_).columns.to_list()
 
-
-print(f"{df.shape[1]}, {len(dilit_)+len(c_)+len(v_)}")
+print(f"{df.shape[1]}, {len(dilit_)+len(c_)+len(v_)+len(y_)+len(y2_)}")
 
 df = df.drop(columns=dilit_)
+df = df.drop(columns=y2_)
 
 # Aplica la conversión a lo largo de las columnas especificadas en la lista v_
 df[v_] = df[v_].apply(pd.to_numeric, errors='coerce').astype('Int64')
 
 df[c_] = df[c_].astype('str')
-
-#for c in df.columns:
-#    print(c, df[c].map(type).unique().tolist() )
 
 df.rename(columns={c:'v_'+c for c in v_}, inplace=True)
 df.rename(columns={c:'c_'+c for c in c_}, inplace=True)
@@ -989,24 +291,16 @@ df.sample(n=10, random_state=787)
 c_ = [c for c in  df.columns.tolist() if c.startswith('c_') ]
 v_ = [c for c in  df.columns.tolist() if c.startswith('v_') ]
 
+df.shape
+
 c_
 
 v_
-
-# distribucion de respuesta
-df[y_].value_counts()
-
-df[y_].value_counts()/len(df)
 
 df[y_].hist(
     color='#008080',
     grid=False
 )
-
-df['v_cantidad_productos_credito'] = df[y_]
-#v_.append('cantidad_prouctos_credito') # esto es un error porque tendría una variable descriptiva que incluye la respuesta
-
-df[y_] = np.where(df[y_] == 0, 0, 1)
 
 df[y_].value_counts()
 
@@ -1223,8 +517,7 @@ def imputar_columnas(df, columnas, estrategia="most_frequent"):
     )
 
     # Aplicar imputación
-    datos_imputados = im.fit_transform(
-        df[validas]
+    datos_imputados = im.fit_transform(df = df.drop(columns=y2).df[validas]
     )
 
     # Reconstruir DataFrame
@@ -1256,7 +549,7 @@ def calculo_iv_df(df, v, tgt, um):
 for c in c_:
     freq(df, c)
 
-k = 0.03 # lo recomendable es un valor entre 0.03 y 0.05
+k = 0.04 # lo recomendable es un valor entre 0.03 y 0.05
 for c in c_:
     df = normalizar(df, c, k)    
 
@@ -1283,42 +576,21 @@ df[v_].describe(percentiles=np.arange(0,1.01,0.1))
 df[v_].hist(
     color='#008080',
     grid=False,
-    figsize=(50, 50)
+    figsize=(25, 25)
 )
 
 miss = (1 - df[v_].describe().T[['count']] /len(df)) *100
 
 miss
 
-miss[miss['count']>99]
+miss[miss['count']>90]
 
-df[v_] = df[v_].replace([np.inf,-np.inf], np.nan)
-
-df[v_]
-
-# asignamos la función Simple Imputer
-im = SimpleImputer(strategy='mean')
-
-im.fit(df[v_])
-
-df = imputar_columnas(
-    df,
-    v_,
-    estrategia="mean"
-)
-
-df_ks = pd.DataFrame( map( lambda x: ( x , ks_2samp( df[x].dropna() , df[v_][x] ).statistic ) , v_  ) , columns = ['var','ks']   )
-
-# Si el factor ks > 0.1 , la variable esta "rota" ( se alteró la distribución )
-df_ks
-
-# Si el factor ks > 0.1 , la variable esta "rota" ( se alteró la distribución )
-df_ks[df_ks['ks']>0.1]
+df['v_P1_3'] = df['v_P1_3'].replace({pd.NA: 1})
 
 df[v_].hist(
     color='#008080',
     grid=False,
-    figsize=(50, 50)
+    figsize=(25, 25)
 )
 
 miss = (1 - df[v_].describe().T[['count']] /len(df)) *100
@@ -1342,7 +614,7 @@ print(f'{len(sin_varianza)}\n{sin_varianza}')
 df[sin_varianza].hist(
     color='#008080',
     grid=False,
-    figsize=(50, 50)
+    figsize=(10, 10)
 )
 
 v_ = [i for i in v_ if i not in sin_varianza]
@@ -1384,25 +656,8 @@ df.shape
 
 df[v_].corr()
 
-# habiendo tantos NAN puede ser por errores, por ello mejor se corrobora
-X = df[v_].apply(pd.to_numeric, errors="coerce")
-
-diagnostico = pd.DataFrame({
-    "tipo_dato": df[v_].dtypes.astype(str),
-    "no_nulos": X.notna().sum(),
-    "nulos": X.isna().sum(),
-    "valores_unicos": X.nunique(dropna=True),
-    "desviacion_estandar": X.std()
-})
-
-diagnostico["porcentaje_nulos"] = (
-    diagnostico["nulos"] / len(df) * 100
-).round(2)
-
-display(diagnostico)
-
 corr_df = df[v_].corr()
-plt.figure(figsize=(50,50))
+plt.figure(figsize=(20,20))
 sns.heatmap( corr_df , annot=True )
 plt.show()
 
@@ -1414,6 +669,8 @@ sns.pairplot(df[lst_var_corrs_interes].sample(100, random_state=787),
              plot_kws={'color': '#008080', 'alpha': 0.6},
              diag_kws={'color': '#008080', 'fill': True}
              )
+
+df[v_] = df[v_].astype('float')
 
 vc = VarClusHi(df=df[v_], feat_list=v_)
 
@@ -1434,8 +691,7 @@ df[v_].hist(
     figsize=(10,10)
 )
 
-
-%%time
+#%%time
 for c in v_:
     print("Discretizando columna: ",c)
     for k in range(2,7): ## Los bines se trabajan de manera iterativa aquí van de 2 a 6
@@ -1489,21 +745,18 @@ ivd = ivd.sort_values('iv', ascending=False).reset_index(drop=True)
 
 ivd.head(10)
 
-ivd[ivd['iv']<=0.50]
+ivd[ivd['iv']<=1]
 
 # esta esta sobre ajustado
-Xt[['y','n_c_tiene_credito_hipotecario']].value_counts().reset_index()
+Xt[['tiene_creditos','n_c_P5_5_9']].value_counts().reset_index()
 
 # no sobre ajustado
-Xt[['y','n_c_tiene_algun_seguro']].value_counts().reset_index()
+Xt[['tiene_creditos','n_c_P8_7_8']].value_counts().reset_index()
 
 # no sobre ajustado
-Xt[['y','n_c_finanzas_consulta_saldos']].value_counts().reset_index()
+Xt[['tiene_creditos','n_c_P5_6_9']].value_counts().reset_index()
 
-# no sobre ajustado
-Xt[['y','n_c_cuenta_tarjeta_debito_cuenta_cheques']].value_counts().reset_index()
-
-mejor_n_ = ivd[ (ivd['iv'] >= 0.02 ) & (ivd['iv'] < 0.5 ) ]['variable'].tolist()
+mejor_n_ = ivd[ (ivd['iv'] >= 0.02 ) & (ivd['iv'] < 1 ) ]['variable'].tolist()
 
 len(mejor_n_), mejor_n_
 
@@ -1511,74 +764,14 @@ mejores_ = mejor_d_ + mejor_n_
 
 len(mejores_),mejores_
 
-#mejores_ = np.unique(mejores_)
-#mejores_
-
 df[mejores_].head()
-
-Xt = Xt.loc[:, ~Xt.columns.duplicated()]
-Xv = Xv.loc[:, ~Xv.columns.duplicated()]
-
-# Generamos los diccionarios WoE
-mapa_woe = [clasificacion_woe(Xt, v, y_[0]) for v in mejores_]
-
-def aplicar_woe(X, mapa_woe, mejores_):
-    X = X.copy()
-  
-    mejores_set = set(mejores_)
-
-    duplicadas = X.columns[
-        X.columns.duplicated(keep=False)
-    ].unique().tolist()
-
-    if duplicadas:
-        raise ValueError(
-            f"Existen columnas duplicadas: {duplicadas}"
-        )
-
-    for v, mapa in mapa_woe:
-        
-        if v not in mejores_set:
-            continue
-
-        if v not in X.columns:
-            raise KeyError(
-                f"La variable {v} no existe"
-            )
-
-        serie = normalizar_categoria(X[v])
-
-        X[f'w_{v}'] = (
-            serie.map(mapa)
-            .fillna(0.0)
-            .astype("float64")
-        )
-
-    return X
-
-Xt = aplicar_woe(Xt, mapa_woe, mejores_)
-Xv = aplicar_woe(Xv, mapa_woe, mejores_)
-
-w_ = [
-    col for col in Xt.columns
-    if col.startswith("w_")
-]
-
-print(Xt[w_].dtypes.value_counts())
-
-print(
-    "Valores infinitos:",
-    np.isinf(
-        Xt[w_].to_numpy(dtype=float)
-    ).sum()
-)
 
 X = pd.concat([Xt,Xv],ignore_index=True)
 y = pd.concat([yt,yv],ignore_index=True)
 
 X.shape, y.shape
 
-tad = X[um_+w_].merge( y , on = um_ , how='inner').reset_index(drop=True)
+tad = X[um_+mejores_].merge( y , on = um_ , how='inner').reset_index(drop=True)
 
 tad
 
@@ -1586,13 +779,5 @@ tad[y_[0]].value_counts(1)*100
 
 tad.drop(columns=um_+y_).dtypes
 
-tad.to_parquet('Bases/CANEDO_BELTRAN_BRAULIO_proyecto.parquet',
-               engine = 'fastparquet')
-
-tad.hist(
-    color='#008080',
-    grid=False,
-    figsize=(100,100)
-)
-
-tad
+#tad.to_parquet('Bases/CANEDO_BELTRAN_BRAULIO_proyecto.parquet',
+#               engine = 'fastparquet')
